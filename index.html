@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Paroliere">
 <title>Paroliere</title>
 <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%231a3a7a' width='100' height='100' rx='20'/><text x='50' y='72' font-size='60' font-family='serif' font-weight='bold' text-anchor='middle' fill='%23e5b84a'>P</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%231a3a7a' width='100' height='100' rx='20'/><text x='50' y='72' font-size='60' font-family='serif' font-weight='bold' text-anchor='middle' fill='%23e5b84a'>P</text></svg>">
-<link rel="manifest" href='data:application/manifest+json;charset=utf-8,{"name":"Paroliere","short_name":"Paroliere","start_url":".","scope":".","display":"standalone","orientation":"portrait","background_color":"%23f5f3ee","theme_color":"%231a3a7a","icons":[{"src":"data:image/svg%2Bxml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><rect fill=%27%231a3a7a%27 width=%27100%27 height=%27100%27 rx=%2720%27/><text x=%2750%27 y=%2772%27 font-size=%2760%27 font-family=%27serif%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%23e5b84a%27>P</text></svg>","sizes":"any","type":"image/svg+xml"}]}'>
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root { --bg:#f5f3ee; --surface:#ffffff; --surface-alt:#efece4; --primary:#1a3a7a; --primary-dark:#0f2850; --accent:#e5b84a; --accent-dark:#b8902e; --text:#1a1a1a; --text-muted:#666; --text-light:#999; --border:#d9d4c8; --success:#2e7d4f; --success-bg:#e5f1e9; --danger:#c62828; --danger-bg:#fbeaea; --radius:10px; --radius-lg:16px; --shadow:0 1px 3px rgba(0,0,0,0.08); --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
 @media (prefers-color-scheme: dark) {
@@ -943,16 +943,8 @@ function fallbackCopy(txt, msg) {
 }
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  const swCode = `
-    const CACHE = "paroliere-v4";
-    self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.add(location.href.replace(/sw\\.js.*/, "")))); });
-    self.addEventListener("activate", e => e.waitUntil(clients.claim()));
-    self.addEventListener("fetch", e => {
-      if (e.request.method !== "GET") return;
-      e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => { const copy = res.clone(); if (res.ok) caches.open(CACHE).then(c => c.put(e.request, copy)); return res; }).catch(() => caches.match("/"))));
-    });
-  `;
-  try { const blob = new Blob([swCode], { type: "application/javascript" }); const url = URL.createObjectURL(blob); navigator.serviceWorker.register(url).catch(() => {}); } catch (e) {}
+  // il service worker deve essere un file vero: i browser rifiutano quelli creati in memoria (blob:)
+  navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 loadSettings();
